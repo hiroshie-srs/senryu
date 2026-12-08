@@ -17,6 +17,7 @@ ARTIST = "HIROSHIE"
 DURATION = 213.6
 END_FADE = (211.0, 213.5)
 HIT_TIME = 164.14  # 「拳が合わさる」
+LYRIC_LEAD = 0.3  # lyrics appear this much before the times in the lyric file
 MOON_X = 600
 
 UMB = (20, 420, 300, 830)        # umbrella in the stand, panel B2

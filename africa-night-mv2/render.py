@@ -682,6 +682,14 @@ def build_lyrics(hit):
                 e["t1"] += TL.SCATTER_DELAY
                 e["scatter"] = (e["t1"] - TL.EXTRA.get(pat, 0.0), e["t1"])
                 e["out"] = 0.01
+    # show every lyric a little ahead of the sung onset (the fist-bump word stays on the hit)
+    lead = getattr(TL, "LYRIC_LEAD", 0.0)
+    for e in out:
+        e["t1"] -= lead
+        if not e.get("shake"):
+            e["t0"] -= lead
+        if e.get("scatter"):
+            e["scatter"] = (e["scatter"][0] - lead, e["scatter"][1] - lead)
     return out
 
 
