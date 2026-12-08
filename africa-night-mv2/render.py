@@ -26,7 +26,7 @@ FONT_B = os.path.join(HERE, "fonts", "NotoSerifCJK-Bold.ttc")
 OUT = os.path.join(HERE, "out")
 W, H = 1920, 1080
 FPS = 24
-DURATION = 227.6
+DURATION = TL.DURATION
 LYRIC_Y = 985
 G = {}
 
@@ -209,7 +209,7 @@ def layout_card(frame, t, p, prm):
         crop = (max(0, crop[0]), max(0, crop[1]), min(img.width, crop[2]), min(img.height, crop[3]))
     box = crop or (0, 0, img.width, img.height)
     sx, sy = shake(t)
-    bg = bg_for(name, crop)
+    bg = bg_for(prm.get("bgname", name), crop)
     ox = int(60 + sx * 2 - 30 * (p - 0.5))
     oy = int(34 + sy * 2)
     frame[:] = bg[oy:oy + H, ox:ox + W]
@@ -232,6 +232,7 @@ def layout_card(frame, t, p, prm):
     if prm.get("rot"):
         rot = prm["rot"][0] + (prm["rot"][1] - prm["rot"][0]) * e
     place(frame, img, box, left, top, cw, ch, rot)
+    G["last_card"] = (left, top, cw, ch, box)
     if prm.get("glow"):  # light spilling from the open door
         k = ease(p) * 0.25
         frame += k * np.array([1.0, 0.7, 0.35], np.float32) * G["center_glow"]
@@ -340,7 +341,44 @@ def layout_meet(frame, t, p, prm):
                        0.5 + 0.3 * (q % 3), (1.0, 0.8, 0.45), 0.9 * amt)
 
 
-LAYOUTS = {"card": layout_card, "fill": layout_fill, "split": layout_split, "meet": layout_meet}
+# ---------------------------------------------------------------- video clips
+def clip_frame(name, ct):
+    """Graded frame of a clip at clip-time ct (frames pre-interpolated to 48 fps)."""
+    n = G["clip_len"][name]
+    idx = min(n - 1, max(0, int(round(ct * 48))))
+    key = (name, idx)
+    c = G["clip_cache"]
+    if key not in c:
+        if len(c) > 12:
+            c.clear()
+        c[key] = grade(Image.open(os.path.join(ASSETS, "clip_frames", name, f"{idx + 1:05d}.jpg")))
+    return c[key]
+
+
+def clip_time(prm, t):
+    """Map song time to clip time: cut long clips, slow short ones (smooth, max 2x), then hold."""
+    c = G["clip_len"][prm["clip"]] / 48.0
+    if prm.get("sync"):
+        ct_hit, t_hit = prm["sync"]
+        return ct_hit + (t - t_hit)
+    vis0 = prm["_t0"] - prm["_xdin"] / 2
+    vis1 = prm["_t1"] + prm["_xdout"] / 2
+    L = vis1 - vis0
+    f = 1.0 if c >= L else min(2.0, L / c)
+    return (t - vis0) / f
+
+
+def layout_vclip(frame, t, p, prm):
+    name = prm["clip"]
+    G["src"]["__clip"] = clip_frame(name, clip_time(prm, t))
+    layout_card(frame, t, p, dict(prm, p="__clip", bgname="BG:" + name, z=prm.get("z", (1.0, 1.03))))
+    if prm.get("burst"):
+        left, top, cw, ch, box = G["last_card"]
+        bx, by = prm["burst"]
+        G["burst_xy"] = (left + bx / box[2] * cw, top + by / box[3] * ch)
+
+
+LAYOUTS = {"vclip": layout_vclip, "card": layout_card, "fill": layout_fill, "split": layout_split, "meet": layout_meet}
 
 # ============================================================================ text
 
@@ -494,7 +532,8 @@ def draw_shot(j, t):
     s = G["shots"][j]
     f = np.zeros((H, W, 3), np.float32)
     p = (t - s["t0"]) / (s["t1"] - s["t0"])
-    prm = dict(s["prm"], _t0=s["t0"])
+    prm = dict(s["prm"], _t0=s["t0"], _t1=s["t1"], _xdin=s["xd"],
+               _xdout=G["shots"][j + 1]["xd"] if j + 1 < len(G["shots"]) else 0.0)
     if s["layout"] == "split":
         layout_split(f, t, p, prm, s["t1"] - s["t0"])
     else:
@@ -684,17 +723,25 @@ def _lyric_entries(out, t0, t1, text, sec, hit):
 
 def init():
     G["sprite_cache"] = {}
-    G["hit_time"] = None
+    G["hit_time"] = TL.HIT_TIME
+    G["clip_cache"] = {}
     G["bg_cache"] = {}
     G["flip_cache"] = {}
     G["src"], G["glints"] = load()
     G["star"] = star_sprite(120)
     G["disc"] = disc_sprite(22)
     beats = np.load(os.path.join(ASSETS, "beats.npy"))
+    G["clip_len"] = {}
+    for row in TL.SHOTS:
+        if row[1] == "vclip":
+            name = row[2]["clip"]
+            n = len(os.listdir(os.path.join(ASSETS, "clip_frames", name)))
+            G["clip_len"][name] = n
+            G["src"]["BG:" + name] = grade(Image.open(os.path.join(ASSETS, "clip_frames", name, f"{n // 2 + 1:05d}.jpg")))
     shots = []
     for row in TL.SHOTS:
         t0, layout, prm = row[0], row[1], row[2]
-        if t0 > 0.5:
+        if t0 > 0.5 and not prm.get("nosnap"):
             t0 = float(beats[np.argmin(np.abs(beats - t0))])
         shots.append(dict(t0=t0, layout=layout, prm=prm, flash=(len(row) > 3)))
         if len(row) > 3 and row[3] == "hit":
@@ -703,17 +750,15 @@ def init():
         s["t1"] = shots[i + 1]["t0"] if i + 1 < len(shots) else DURATION + 0.5
     G["shots"] = shots
     for s_ in shots:
-        if s_["t0"] == G["hit_time"]:
-            s_["xd"] = 0.0
-        elif s_["prm"].get("xd"):
+        if s_["prm"].get("xd"):
             s_["xd"] = s_["prm"]["xd"]
         elif s_["flash"]:
             s_["xd"] = 0.5
-        elif s_["t0"] < 14.5 or 75.0 <= s_["t0"] < 90.0 or s_["t0"] >= 200.0:
+        elif any(a <= s_["t0"] < b for a, b in TL.LONG_XD):
             s_["xd"] = 1.6
         else:
             s_["xd"] = 1.2
-    G["flash_times"] = [(s["t0"], 0.6 if s["t0"] == G["hit_time"] else 0.28) for s in shots if s["flash"]]
+    G["flash_times"] = [(s["t0"], 0.28) for s in shots if s["flash"]] + [(G["hit_time"], 0.6)]
     G["flash_times"] += [(float(beats[np.argmin(np.abs(beats - t))]), a) for t, a in TL.EXTRA_FLASH]
 
     G["lyrics"] = build_lyrics(G["hit_time"])
