@@ -49,7 +49,9 @@ SHOTS = [
     (54.29, "fill", dict(p="TALK", a=(836, 470, 1672), b=(836, 460, 1590)), "flash"),
     (57.67, "vclip", dict(clip="S2-2", x=MOON_X)),
     (61.05, "vclip", dict(clip="S2-3")),
-    (63.97, "vclip", dict(clip="S2-4")),
+    # S2-4: only the smiling part (before the finger-pointing at ~0.8 s), then S2-6
+    (63.97, "vclip", dict(clip="S2-4", clip_end=0.5)),
+    (65.4, "vclip", dict(clip="S2-6")),
     (67.5, "card", dict(p="B1", z=(1.0, 1.04))),
     (70.91, "card", dict(p="H10", z=(1.04, 1.0))),
     # ---------------- interlude
@@ -76,8 +78,10 @@ SHOTS = [
     (133.55, "vclip", dict(clip="S5-2")),
     (136.25, "vclip", dict(clip="S5-3")),
     (139.5, "card", dict(p="B1", z=(1.0, 1.04))),
-    (143.34, "vclip", dict(clip="S5-4")),
-    (146.99, "vclip", dict(clip="S5-5")),
+    # leaves while 「俺の秋が笑ってる」 is sung; the cat starts walking when the interlude begins (2:27.75)
+    (143.34, "vclip", dict(clip="S5-6")),
+    (147.75, "vclip", dict(clip="S5-4", nosnap=True)),
+    (149.2, "vclip", dict(clip="S5-5", nosnap=True)),
     # ---------------- Bridge (the wet cat comes home)
     (150.64, "vclip", dict(clip="S6-1")),
     (153.51, "vclip", dict(clip="S6-2")),

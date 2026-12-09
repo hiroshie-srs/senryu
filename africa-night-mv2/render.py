@@ -358,6 +358,8 @@ def clip_frame(name, ct):
 def clip_time(prm, t):
     """Map song time to clip time: cut long clips, slow short ones (smooth, max 2x), then hold."""
     c = G["clip_len"][prm["clip"]] / 48.0
+    if prm.get("clip_end"):  # use only the first part of the clip
+        c = min(c, prm["clip_end"])
     if prm.get("sync"):  # (clip time of the key moment, song time, slow factor before it)
         ct_hit, t_hit = prm["sync"][:2]
         pre = prm["sync"][2] if len(prm["sync"]) > 2 else 1.0
@@ -368,7 +370,7 @@ def clip_time(prm, t):
     vis1 = prm["_t1"] + prm["_xdout"] / 2
     L = vis1 - vis0
     f = 1.0 if c >= L else min(2.0, L / c)
-    return (t - vis0) / f
+    return min((t - vis0) / f, c)
 
 
 def layout_vclip(frame, t, p, prm):
