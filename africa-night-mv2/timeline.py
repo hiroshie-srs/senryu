@@ -48,11 +48,10 @@ SHOTS = [
     # ---------------- Chorus 1
     (54.29, "fill", dict(p="TALK", a=(836, 470, 1672), b=(836, 460, 1590)), "flash"),
     (57.67, "vclip", dict(clip="S2-2", x=MOON_X)),
-    # S2-3: first 1.4 s only (its tail looks the same as the start of S2-4)
-    (61.05, "vclip", dict(clip="S2-3", clip_end=1.4)),
-    # S2-4: only the smiling part (before the finger-pointing at ~0.8 s), then S2-6
-    (63.97, "vclip", dict(clip="S2-4", clip_end=0.5)),
-    (65.4, "vclip", dict(clip="S2-6")),
+    (61.05, "vclip", dict(clip="S2-3")),
+    # S2-4 (Hiroshie listening): stop before the glass cut at 2.17 s, then S2-6
+    (63.97, "vclip", dict(clip="S2-4", clip_end=2.15)),
+    (65.9, "vclip", dict(clip="S2-6")),
     (67.5, "card", dict(p="B1", z=(1.0, 1.04))),
     (70.91, "card", dict(p="H10", z=(1.04, 1.0))),
     # ---------------- interlude
