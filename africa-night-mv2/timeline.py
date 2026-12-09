@@ -17,7 +17,7 @@ ARTIST = "HIROSHIE"
 DURATION = 213.6
 END_FADE = (211.0, 213.5)
 HIT_TIME = 164.14  # 「拳が合わさる」
-LYRIC_LEAD = 0.3  # lyrics appear this much before the times in the lyric file
+LYRIC_LEAD = 0.0  # lyrics appear this much before the times in the lyric file
 MOON_X = 600
 
 UMB = (20, 420, 300, 830)        # umbrella in the stand, panel B2
@@ -28,75 +28,76 @@ RAIN = {"B1", "B2", "C10", "Y", "CATGO"}
 
 
 SHOTS = [
-    # ---------------- intro (song b: first lyric at 0:17.43)
+    # ---------------- intro (song b, timetable from image_list.xlsx column B)
     (0.0, "fill", dict(p="Y", a=(836, 470, 1672), b=(836, 455, 1590))),
     (6.0, "card", dict(p="B1", z=(1.0, 1.04))),
     # ---------------- Verse 1
     (17.43, "vclip", dict(clip="S1-1")),
-    (20.18, "vclip", dict(clip="S1-2")),
-    (24.06, "vclip", dict(clip="S1-3")),
-    (27.01, "vclip", dict(clip="S1-4")),
-    (30.61, "vclip", dict(clip="S1-5")),
-    (33.0, "vclip", dict(clip="S1-6")),
+    (19.68, "vclip", dict(clip="S1-2")),
+    (23.56, "vclip", dict(clip="S1-3")),
+    (26.51, "vclip", dict(clip="S1-4")),
+    (30.11, "vclip", dict(clip="S1-7")),
+    (31.30, "vclip", dict(clip="S1-5")),
+    (32.50, "vclip", dict(clip="S1-6")),
     # ---------------- Pre-Chorus 1
-    (37.62, "card", dict(p="B2", z=(1.0, 1.05), glow=True)),
-    (40.81, "card", dict(p="K10", z=(1.0, 1.04))),
-    (44.37, "vclip", dict(clip="S2-1")),
-    (47.33, "fill", dict(p="T3", a=(415, 232, 831), b=(395, 232, 790))),
-    (50.0, "card", dict(p="C3", z=(1.0, 0.97))),
+    (37.12, "card", dict(p="B2", z=(1.0, 1.05), glow=True)),
+    (40.31, "card", dict(p="K10", z=(1.0, 1.04))),
+    (43.87, "vclip", dict(clip="S2-1")),
+    (46.83, "fill", dict(p="T3", a=(415, 232, 831), b=(395, 232, 790))),
+    (49.5, "card", dict(p="C3", z=(1.0, 0.97))),
     # ---------------- Chorus 1
-    (54.79, "fill", dict(p="TALK", a=(836, 470, 1672), b=(836, 460, 1590)), "flash"),
-    (58.17, "vclip", dict(clip="S2-2", x=MOON_X)),
-    (61.55, "vclip", dict(clip="S2-3")),
-    (64.47, "vclip", dict(clip="S2-4")),
-    (68.0, "card", dict(p="B1", z=(1.0, 1.04))),
-    (71.41, "card", dict(p="H10", z=(1.04, 1.0))),
+    (54.29, "fill", dict(p="TALK", a=(836, 470, 1672), b=(836, 460, 1590)), "flash"),
+    (57.67, "vclip", dict(clip="S2-2", x=MOON_X)),
+    (61.05, "vclip", dict(clip="S2-3")),
+    (63.97, "vclip", dict(clip="S2-4")),
+    (67.5, "card", dict(p="B1", z=(1.0, 1.04))),
+    (70.91, "card", dict(p="H10", z=(1.04, 1.0))),
     # ---------------- interlude
-    (75.58, "fill", dict(p="Y", a=(836, 470, 1672), b=(836, 470, 1590))),
-    (81.06, "fill", dict(p="CATGO", a=(836, 470, 1672), b=(770, 500, 1590))),
-    (85.59, "vclip", dict(clip="S3-1")),
+    (75.08, "fill", dict(p="Y", a=(836, 470, 1672), b=(836, 470, 1590))),
+    (80.56, "fill", dict(p="CATGO", a=(836, 470, 1672), b=(770, 500, 1590))),
+    (85.09, "vclip", dict(clip="S3-1")),
     # ---------------- Verse 2
-    (89.17, "vclip", dict(clip="S3-2")),
-    (92.51, "card", dict(p="B2", crop=UMB, z=(1.04, 1.0))),
-    (95.98, "vclip", dict(clip="S3-3")),
-    (98.95, "vclip", dict(clip="S3-4")),
-    (102.38, "vclip", dict(clip="S3-5")),
-    (106.0, "card", dict(p="H10", z=(1.0, 1.04))),
+    (88.67, "vclip", dict(clip="S3-2")),
+    (92.01, "card", dict(p="B2", crop=UMB, z=(1.04, 1.0))),
+    (95.48, "vclip", dict(clip="S3-3")),
+    (98.45, "vclip", dict(clip="S3-4")),
+    (101.88, "vclip", dict(clip="S3-5")),
+    (105.5, "card", dict(p="H10", z=(1.0, 1.04))),
     # ---------------- Pre-Chorus 2
-    (109.40, "vclip", dict(clip="S4-1")),
-    (112.63, "vclip", dict(clip="S4-2")),
-    (116.50, "vclip", dict(clip="S4-3")),
-    (119.61, "vclip", dict(clip="S4-4")),
-    (123.29, "vclip", dict(clip="S4-5")),
+    (108.90, "vclip", dict(clip="S4-1")),
+    (112.13, "vclip", dict(clip="S4-2")),
+    (116.00, "vclip", dict(clip="S4-3")),
+    (119.11, "vclip", dict(clip="S4-4")),
+    (122.79, "vclip", dict(clip="S4-5")),
     # ---------------- Chorus 2
-    (126.96, "vclip", dict(clip="S4-6"), "flash"),
-    (128.64, "vclip", dict(clip="S4-7")),
-    (130.31, "vclip", dict(clip="S5-1", x=MOON_X)),
-    (134.05, "vclip", dict(clip="S5-2")),
-    (136.75, "vclip", dict(clip="S5-3")),
-    (140.0, "card", dict(p="B1", z=(1.0, 1.04))),
-    (143.84, "vclip", dict(clip="S5-4")),
-    (147.49, "vclip", dict(clip="S5-5")),
+    (126.46, "vclip", dict(clip="S4-6"), "flash"),
+    (128.14, "vclip", dict(clip="S4-7")),
+    (129.81, "vclip", dict(clip="S5-1", x=MOON_X)),
+    (133.55, "vclip", dict(clip="S5-2")),
+    (136.25, "vclip", dict(clip="S5-3")),
+    (139.5, "card", dict(p="B1", z=(1.0, 1.04))),
+    (143.34, "vclip", dict(clip="S5-4")),
+    (146.99, "vclip", dict(clip="S5-5")),
     # ---------------- Bridge (the wet cat comes home)
-    (151.14, "vclip", dict(clip="S6-1")),
-    (154.01, "vclip", dict(clip="S6-2")),
-    (157.74, "vclip", dict(clip="S6-3")),
-    (159.46, "vclip", dict(clip="S6-4")),
-    # 「カウンター越しに」: fists approach in gentle slow motion, meet exactly on HIT_TIME
+    (150.64, "vclip", dict(clip="S6-1")),
+    (153.51, "vclip", dict(clip="S6-2")),
+    (157.24, "vclip", dict(clip="S6-3")),
+    (159.21, "vclip", dict(clip="S6-4")),
+    # 「カウンター越しに」: fists approach in gentle slow motion, meet exactly on HIT_TIME (unchanged)
     (161.18, "vclip", dict(clip="S6-5", sync=(1.83, HIT_TIME, 1.9), burst=(240, 370), nosnap=True)),
     (166.5, "fill", dict(p="FIST", a=(812, 420, 1420), b=(800, 400, 1300))),
     # ---------------- Chorus 3
-    (170.01, "fill", dict(p="Y", a=(836, 470, 1672), b=(836, 470, 1590)), "flash"),
-    (173.32, "vclip", dict(clip="S7-1", x=MOON_X)),
-    (176.59, "vclip", dict(clip="S7-2")),
-    (179.85, "vclip", dict(clip="S7-3")),
-    (183.4, "split", dict(ps=["B1", "B2", "B3"])),
-    (187.02, "vclip", dict(clip="S7-4")),
-    (190.5, "fill", dict(p="TALK", a=(836, 450, 1520), b=(836, 470, 1600))),
+    (169.51, "fill", dict(p="Y", a=(836, 470, 1672), b=(836, 470, 1590)), "flash"),
+    (172.82, "vclip", dict(clip="S7-1", x=MOON_X)),
+    (176.09, "vclip", dict(clip="S7-2")),
+    (179.35, "vclip", dict(clip="S7-3")),
+    (182.9, "split", dict(ps=["B1", "B2", "B3"])),
+    (186.52, "vclip", dict(clip="S7-4")),
+    (190.0, "fill", dict(p="TALK", a=(836, 450, 1520), b=(836, 470, 1600))),
     # ---------------- Outro
-    (193.96, "vclip", dict(clip="S7-5")),
-    (196.16, "vclip", dict(clip="S7-6")),
-    (198.4, "fill", dict(p="FIST", a=(836, 470, 1672), b=(820, 440, 1560))),
+    (193.46, "vclip", dict(clip="S7-5")),
+    (195.66, "vclip", dict(clip="S7-6")),
+    (197.9, "vclip", dict(clip="S8-1")),
     (203.6, "card", dict(p="H10", z=(1.0, 1.03))),
     (206.0, "fill", dict(p="Y", a=(836, 455, 1590), b=(836, 470, 1672))),
 ]
@@ -110,10 +111,10 @@ HOLD_TO_NEXT = {"拳が合わさる"}
 #   P2 = hand-over, shown 0.5 s longer      P3 = hand-over, shown 3.0 s longer
 # Lines with P1–P3 also get a quicker lead-in (first character sharp in ~0.35 s).
 LYRIC_PATTERN = {
-    "0:30": "P0", "0:47": "P0", "1:04": "P0", "1:42": "P0", "1:59": "P0",
-    "2:14": "P0", "2:16": "P0", "2:23": "P0", "2:41": "P0", "2:44": "P0",
-    "2:59": "P0", "3:07": "P0",
-    "1:11": "P2",
+    "0:30": "P0", "0:46": "P0", "1:03": "P0", "1:41": "P0", "1:59": "P0",
+    "2:13": "P0", "2:16": "P0", "2:23": "P0", "2:40": "P0", "2:44": "P0",
+    "2:59": "P0", "3:06": "P0",
+    "1:10": "P2",
     "3:13": "P3",
 }
 HANDOVER = 0.3
