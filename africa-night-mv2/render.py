@@ -218,14 +218,15 @@ def layout_card(frame, t, p, prm):
     z0, z1 = prm.get("z", (1.0, 1.06))
     e = 0.2 * p + 0.8 * ease(p)
     z = z0 + (z1 - z0) * e
-    ch = prm.get("h", 800) * z
+    ch = prm.get("h", G.get("card_h", 800)) * z
     asp = (box[2] - box[0]) / (box[3] - box[1])
     cw = ch * asp
-    if cw > 1500:
-        cw = 1500 * z
+    cap = G.get("card_wmax", 1500)
+    if cw > cap:
+        cw = cap * z
         ch = cw / asp
-    cx = prm.get("x", W / 2) + prm.get("dx", 0) * (e - 0.5) * 2 + sx
-    cy = H / 2 - 62 + prm.get("dy", 0) * (e - 0.5) * 2 + sy
+    cx = (W / 2 if G.get("vert") else prm.get("x", W / 2)) + prm.get("dx", 0) * (e - 0.5) * 2 + sx
+    cy = G.get("card_cy", H / 2 - 62) + prm.get("dy", 0) * (e - 0.5) * 2 + sy
     left, top = cx - cw / 2, cy - ch / 2
     shadow(frame, left, top, cw, ch)
     rot = 0.0
@@ -245,6 +246,8 @@ def layout_card(frame, t, p, prm):
 
 
 def layout_fill(frame, t, p, prm):
+    if G.get("vert"):  # landscape stills become a full-width card in the vertical short
+        return layout_card(frame, t, p, dict(p=prm["p"], z=(1.0, 1.04)))
     img = G["src"][prm["p"]]
     a, b = prm["a"], prm["b"]
     e = 0.2 * p + 0.8 * ease(p)
@@ -281,7 +284,7 @@ def layout_split(frame, t, p, prm, dur):
         img = G["src"][name]
         k = 1.0
         z = 1.0 + 0.03 * p
-        colh = H - gap - 150
+        colh = H - gap - G.get("split_pad", 150)
         # cover-fit the panel into the column
         asp = colw / colh
         if img.width / img.height > asp:
@@ -300,7 +303,7 @@ def layout_split(frame, t, p, prm, dur):
         if k < 1:
             frame[:, int(left):int(left + colw)] *= (0.25 + 0.75 * k)
     frame[:gap] = frame[:gap] * 0 + np.array([0.045, 0.03, 0.022], np.float32)
-    frame[H - 150:] = frame[H - 150:] * 0 + np.array([0.045, 0.03, 0.022], np.float32)
+    frame[H - G.get("split_pad", 150):] = frame[H - G.get("split_pad", 150):] * 0 + np.array([0.045, 0.03, 0.022], np.float32)
 
 
 def layout_meet(frame, t, p, prm):
@@ -619,9 +622,10 @@ def render_frame(n):
             frame *= 1 - 0.5 * k * G["title_dark"]
 
     # global fades
-    if t < 1.4:
-        frame *= ease(t / 1.4)
-    a, b = TL.END_FADE
+    fi0, fi1 = G.get("fade_in", (0.0, 1.4))
+    if t < fi1:
+        frame *= ease((t - fi0) / (fi1 - fi0))
+    a, b = G.get("end_fade", TL.END_FADE)
     if t > a:
         frame *= 1 - ease((t - a) / (b - a))
 
@@ -707,6 +711,8 @@ def build_lyrics(hit):
 def _lyric_entries(out, t0, t1, text, sec, hit):
     if True:
         size = 50 if "Chorus" in sec or "Outro" in sec else 46
+        if G.get("vert"):
+            size = int(size * 1.3)  # easier to read on a phone
         em = TL.EMPHASIS.get(text)
         n = len(text.replace(" ", "").replace("\u3000", ""))
         base = dict(t0=t0, t1=t1, cx=W / 2, cy=LYRIC_Y, in_dur=0.6, rise=12, out=0.8,
@@ -716,6 +722,15 @@ def _lyric_entries(out, t0, t1, text, sec, hit):
             out.append(dict(base, g=glyph_line(text, size)))
         elif em[0] == "word":
             out.append(dict(base, g=glyph_line(text, size, big=em[1], big_scale=1.55, big_color=GOLD)))
+        elif em[0] == "side_gold" and G.get("vert"):
+            parts = em[1:]
+            stg = pace(t0, t1, sum(len(x) for x in parts), 0.62, 0.12, 0.24)
+            delay = 0.0
+            for j, part in enumerate(parts):
+                out.append(dict(base, t0=t0 + delay, g=glyph_line(part, 80, 0.10, FONT_B), cx=W / 2,
+                                cy=LYRIC_Y - 60 + j * 115, color=GOLD, glow=0.9, stagger=stg, in_dur=0.8,
+                                rise=20, dark=0.5 if j == 0 else 0.0, mask="low_dark", out=1.0))
+                delay += len(part) * stg
         elif em[0] == "side_gold":
             parts = em[1:]
             stg = pace(t0, t1, sum(len(x) for x in parts), 0.62, 0.12, 0.24)
@@ -725,6 +740,9 @@ def _lyric_entries(out, t0, t1, text, sec, hit):
                                 cy=430 + j * 125, color=GOLD, glow=0.9, stagger=stg, in_dur=0.8,
                                 rise=20, dark=0.5 if j == 0 else 0.0, mask="side_dark", out=1.0))
                 delay += len(part) * stg
+        elif em[0] in ("center", "vertical") and G.get("vert"):
+            out.append(dict(base, g=glyph_line(text, 70, 0.10, FONT_B), cy=LYRIC_Y, glow=0.8,
+                            stagger=slow, in_dur=0.8, rise=20, dark=0.55, mask="low_dark", out=1.0))
         elif em[0] == "center":
             out.append(dict(base, g=glyph_line(text, 88, 0.10, FONT_B), cy=520, glow=0.7,
                             stagger=slow, in_dur=0.8, rise=24, dark=0.5, out=1.0))
@@ -733,7 +751,7 @@ def _lyric_entries(out, t0, t1, text, sec, hit):
                             stagger=slow, in_dur=0.9, rise=20, dark=0.55, mask="right_dark", out=1.2))
         elif em[0] == "impact":
             ht = hit if hit is not None else t0
-            out.append(dict(base, t0=ht, g=glyph_line(text, 112, 0.08, FONT_B), cy=820,
+            out.append(dict(base, t0=ht, g=glyph_line(text, 112, 0.08, FONT_B), cy=LYRIC_Y if G.get("vert") else 820,
                             color=GOLD, glow=1.0, stagger=0.035, in_dur=0.12, rise=0, shake=True,
                             dark=0.55, mask="low_dark", out=1.4))
         elif em[0] == "finale":
@@ -785,8 +803,12 @@ def init():
 
     G["lyrics"] = build_lyrics(G["hit_time"])
     # title: one character every 0.35 s, each easing in over ~1 s; artist name after the title is complete
-    G["title"] = [(glyph_line(TL.TITLE, 96, 0.34, FONT_B), 500, 0.0, 0.35, 1.0),
-                  (glyph_line(TL.ARTIST, 34, 0.55), 610, 3.1, 0.08, 1.2)]
+    if G.get("vert"):  # small title at the top of the short
+        G["title"] = [(glyph_line(TL.TITLE, 64, 0.34, FONT_B), 120, 0.0, 0.12, 0.6),
+                      (glyph_line(TL.ARTIST, 28, 0.55), 200, 0.9, 0.05, 0.8)]
+    else:
+        G["title"] = [(glyph_line(TL.TITLE, 96, 0.34, FONT_B), 500, 0.0, 0.35, 1.0),
+                      (glyph_line(TL.ARTIST, 34, 0.55), 610, 3.1, 0.08, 1.2)]
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     r = np.sqrt(((xx - W / 2) / (W * 0.6)) ** 2 + ((yy - H / 2) / (H * 0.72)) ** 2)
@@ -801,6 +823,11 @@ def init():
     G["title_dark"] = np.exp(-(((xx - W / 2) / 620) ** 2 + ((yy - 550) / 190) ** 2))[..., None].astype(np.float32)
     cg = np.exp(-(((xx - W / 2) / 380) ** 2 + ((yy - H / 2) / 420) ** 2))
     G["center_glow"] = cg[..., None].astype(np.float32)
+    if G.get("vert"):
+        band = np.exp(-((yy - LYRIC_Y) / 150) ** 2)[..., None].astype(np.float32)
+        G["low_dark"] = G["side_dark"] = G["right_dark"] = band
+        G["title_dark"] = np.exp(-((yy - 160) / 120) ** 2)[..., None].astype(np.float32)
+        G["lowband"] = (1 - 0.45 * np.clip((yy[:, :1] - 1580) / 200, 0, 1) ** 1.3)[..., None].astype(np.float32)
     rng = np.random.default_rng(11)
     G["dust"] = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(-14, 14), rng.uniform(-22, -6),
                   rng.uniform(0.25, 0.9), rng.uniform(0, 6.28)) for _ in range(26)]
@@ -824,8 +851,20 @@ def main():
     ap.add_argument("--stills", default="")
     ap.add_argument("--out", default=os.path.join(OUT, "africa_no_yoru_HIROSHIE.mp4"))
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 4)
+    ap.add_argument("--vertical", action="store_true", help="9:16 short (1080x1920)")
+    ap.add_argument("--start", type=float, default=0.0)
+    ap.add_argument("--end", type=float, default=None)
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
+    global W, H, LYRIC_Y
+    start, end = args.start, (args.end if args.end is not None else DURATION)
+    if args.vertical:
+        W, H, LYRIC_Y = 1080, 1920, 1700
+        G.update(vert=True, card_h=1400, card_wmax=980, card_cy=880, split_pad=360)
+        TL.TITLE_CARDS = [(start + 0.4, start + 5.0, "title")]
+    if start > 0 or args.end is not None:
+        G["fade_in"] = (start, start + 0.6)
+        G["end_fade"] = (end - 1.5, end)
     init()
     if args.stills:
         for s in args.stills.split(","):
@@ -833,14 +872,18 @@ def main():
             buf = render_frame(int(round(t * FPS)))
             Image.frombytes("RGB", (W, H), buf).save(os.path.join(OUT, f"still_{t:06.1f}.png"))
         return
-    total = int(DURATION * FPS)
+    frames = range(int(round(start * FPS)), int(end * FPS))
+    total = len(frames)
+    dur = total / FPS
+    audio = ["-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", os.path.join(ASSETS, "song.mp3")]
+    afx = ["-af", f"afade=t=in:st=0:d=0.4,afade=t=out:st={dur - 1.5:.3f}:d=1.5"] if start > 0 or args.end is not None else []
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-           "-r", str(FPS), "-i", "-", "-i", os.path.join(ASSETS, "song.mp3"), "-map", "0:v", "-map", "1:a",
+           "-r", str(FPS), "-i", "-"] + audio + ["-map", "0:v", "-map", "1:a"] + afx + [
            "-c:v", "libx264", "-preset", "slow", "-b:v", "6M", "-maxrate", "8M", "-bufsize", "12M",
            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", args.out]
     enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(args.workers) as pool:
-        for i, buf in enumerate(pool.imap(render_frame, range(total), chunksize=4)):
+        for i, buf in enumerate(pool.imap(render_frame, frames, chunksize=4)):
             enc.stdin.write(buf)
             if i % 480 == 0:
                 print(f"{i}/{total}", flush=True)
