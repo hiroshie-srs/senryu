@@ -360,12 +360,13 @@ def clip_time(prm, t):
     c = G["clip_len"][prm["clip"]] / 48.0
     if prm.get("clip_end"):  # use only the first part of the clip
         c = min(c, prm["clip_end"])
+    c = min(c, getattr(TL, "CLIP_END", {}).get(prm["clip"], c))  # drop the stray frames of the next shot
     if prm.get("sync"):  # (clip time of the key moment, song time, slow factor before it)
         ct_hit, t_hit = prm["sync"][:2]
         pre = prm["sync"][2] if len(prm["sync"]) > 2 else 1.0
         if t < t_hit:
             return ct_hit - (t_hit - t) / pre
-        return ct_hit + (t - t_hit)
+        return min(ct_hit + (t - t_hit), c)
     vis0 = prm["_t0"] - prm["_xdin"] / 2
     vis1 = prm["_t1"] + prm["_xdout"] / 2
     L = vis1 - vis0
