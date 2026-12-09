@@ -671,7 +671,7 @@ def build_lyrics(hit):
         key = f"{int(t0 // 60)}:{int(t0 % 60):02d}"
         pat = TL.LYRIC_PATTERN.get(key, "P1")
         for e in out[first:]:
-            if pat == "P0":
+            if pat == "P0" or text in getattr(TL, "FINALE_LINES", {}):
                 continue
             e["in_dur"] = min(e.get("in_dur", 0.6), 0.35)
             end = e["t1"] + TL.EXTRA.get(pat, 0.0) if pat in TL.EXTRA else (nxt if nxt else e["t1"])
@@ -679,6 +679,14 @@ def build_lyrics(hit):
                 e["t1"], e["out"] = nxt + TL.HANDOVER, TL.HANDOVER
             else:
                 e["t1"] = end
+        if text in getattr(TL, "FINALE_LINES", {}):
+            sc0, sc1 = TL.FINALE_SCATTER
+            for e in out[first:]:
+                e["cy"] = TL.FINALE_LINES[text]
+                e["t1"], e["scatter"], e["out"] = sc1, (sc0, sc1), 0.01
+                if text != next(iter(TL.FINALE_LINES)):
+                    e["dark"] = 0.0  # the first line already darkens the picture
+            continue
         if nxt is None and TL.SCATTER_LAST:
             for e in out[first:]:
                 e["t1"] += TL.SCATTER_DELAY
