@@ -13,7 +13,7 @@ layouts
 """
 
 TITLE = "アフリカの夜"
-ARTIST = "HIROSHIE"
+ARTIST = "HIROSHIE。。。"
 DURATION = 229.2
 END_FADE = (226.0, 229.1)
 HIT_TIME = 168.38  # 「拳が合わさる」

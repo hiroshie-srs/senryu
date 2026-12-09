@@ -48,3 +48,12 @@ for sheet, boxes in SPEC.items():
         res = (res * (1 - m) + blur * m).astype(np.uint8)
         cv2.imwrite(os.path.join(OUT, f"{PREFIX[sheet]}{i}.png"), res)
 print("ok")
+
+
+# remove the 「酒」 noren from the street view (panel B1) by filling it from the surrounding wall
+_b1 = os.path.join(OUT, "B1.png")
+_img = cv2.imread(_b1)
+_m = np.zeros(_img.shape[:2], np.uint8)
+_m[404:478, 203:245] = 255
+cv2.imwrite(_b1, cv2.inpaint(_img, _m, 7, cv2.INPAINT_NS))
+print("noren removed")
