@@ -48,7 +48,8 @@ SHOTS = [
     # ---------------- Chorus 1
     (54.29, "fill", dict(p="TALK", a=(836, 470, 1672), b=(836, 460, 1590)), "flash"),
     (57.67, "vclip", dict(clip="S2-2", x=MOON_X)),
-    (61.05, "vclip", dict(clip="S2-3")),
+    # S2-3: first 1.4 s only (its tail looks the same as the start of S2-4)
+    (61.05, "vclip", dict(clip="S2-3", clip_end=1.4)),
     # S2-4: only the smiling part (before the finger-pointing at ~0.8 s), then S2-6
     (63.97, "vclip", dict(clip="S2-4", clip_end=0.5)),
     (65.4, "vclip", dict(clip="S2-6")),
@@ -99,8 +100,7 @@ SHOTS = [
     (186.52, "vclip", dict(clip="S7-4")),
     (190.0, "fill", dict(p="TALK", a=(836, 450, 1520), b=(836, 470, 1600))),
     # ---------------- Outro
-    (193.46, "vclip", dict(clip="S7-5")),
-    (195.66, "vclip", dict(clip="S7-6")),
+    (193.46, "card", dict(p="M1", z=(1.0, 1.04))),
     (197.9, "vclip", dict(clip="S8-1")),
     (203.6, "card", dict(p="H10", z=(1.0, 1.03))),
     (206.0, "fill", dict(p="Y", a=(836, 455, 1590), b=(836, 470, 1672))),
