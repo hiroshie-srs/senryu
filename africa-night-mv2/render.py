@@ -131,6 +131,8 @@ def load():
     src["Y"] = grade(Image.open(os.path.join(ASSETS, "sheets", "yokohama.webp")))
     src["TALK"] = grade(Image.open(os.path.join(ASSETS, "sheets", "talk.webp")))
     src["FIST"] = grade(Image.open(os.path.join(ASSETS, "sheets", "fistbump.webp")))
+    src["TALK5"] = grade(Image.open(os.path.join(ASSETS, "sheets", "talk_v5.webp")))
+    src["FIST5"] = grade(Image.open(os.path.join(ASSETS, "sheets", "fistbump_v5.webp")))
     src["CATGO"] = grade(Image.open(os.path.join(ASSETS, "sheets", "cat_leaving.webp")))
     src["SAV"] = grade(Image.open(os.path.join(ASSETS, "sheets", "savanna.webp")))
     glints = {k: find_glints(v, n=(7 if k == "Y" else 5 if k in ("TALK", "FIST") else 4)) for k, v in src.items()}
