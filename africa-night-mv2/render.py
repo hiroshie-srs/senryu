@@ -639,6 +639,13 @@ def render_frame(n):
             for glyphs, cy, dly, stg, ind in G["title"]:
                 draw_line(frame, glyphs, W / 2, cy, t - ta - dly, out, stagger=stg, in_dur=ind)
     # lyrics
+    if G.get("vert"):  # soft dark band behind the lyrics so they read on any picture
+        kb = 0.0
+        for L in G["lyrics"]:
+            if L["t0"] - 0.6 <= t <= L["t1"] + 0.6:
+                kb = max(kb, min(ease((t - L["t0"] + 0.6) / 0.6), ease((L["t1"] + 0.6 - t) / 0.6)))
+        if kb:
+            frame *= 1 - 0.45 * kb * G["lyric_box"]
     for L in G["lyrics"]:
         t0, t1 = L["t0"], L["t1"]
         if not (t0 - 0.05 <= t <= t1 + 0.05):
@@ -718,7 +725,25 @@ def _lyric_entries(out, t0, t1, text, sec, hit):
             size = int(size * 1.3)  # easier to read on a phone
         em = TL.EMPHASIS.get(text)
         n = len(text.replace(" ", "").replace("\u3000", ""))
-        base = dict(t0=t0, t1=t1, cx=W / 2, cy=LYRIC_Y, in_dur=0.6, rise=12, out=0.8,
+        if G.get("vert") and em is None or (G.get("vert") and em and em[0] in ("center", "vertical")):
+            fsz = 70 if em else size
+            fnt = FONT_B if em else FONT
+            if glyph_line(text, fsz, 0.10 if em else 0.12, fnt)[1] > G["lyric_wmax"]:
+                # too wide for the phone-safe area: break into two lines at the most natural spot
+                cut = len(text) // 2
+                for k_ in range(len(text) // 2, 2, -1):
+                    if text[k_ - 1] in "のにがでをはとも、　 ":
+                        cut = k_
+                        break
+                n = len(text.replace(" ", "").replace("\u3000", ""))
+                stg = pace(t0, t1, n, 0.62, 0.09, 0.2)
+                for j, part in enumerate((text[:cut].strip(), text[cut:].strip())):
+                    kw = dict(color=WHITE, glow=0.8 if em else 0.45, rise=20 if em else 12, in_dur=0.8 if em else 0.6,
+                              dark=0.55 if (em and j == 0) else 0.0, mask="low_dark", out=1.0 if em else 0.8)
+                    out.append(dict(t0=t0 + j * len(text[:cut]) * stg, t1=t1, cx=G["lyric_x"],
+                                    cy=LYRIC_Y - 50 + j * 100, stagger=stg, g=glyph_line(part, fsz, 0.10 if em else 0.12, fnt), **kw))
+                return out
+        base = dict(t0=t0, t1=t1, cx=G.get("lyric_x", W / 2), cy=LYRIC_Y, in_dur=0.6, rise=12, out=0.8,
                     stagger=pace(t0, t1, n, 0.62, 0.09, 0.2))
         slow = pace(t0, t1, n, 0.7, 0.12, 0.26)
         if em is None:
@@ -730,8 +755,8 @@ def _lyric_entries(out, t0, t1, text, sec, hit):
             stg = pace(t0, t1, sum(len(x) for x in parts), 0.62, 0.12, 0.24)
             delay = 0.0
             for j, part in enumerate(parts):
-                out.append(dict(base, t0=t0 + delay, g=glyph_line(part, 80, 0.10, FONT_B), cx=W / 2,
-                                cy=LYRIC_Y - 60 + j * 115, color=GOLD, glow=0.9, stagger=stg, in_dur=0.8,
+                out.append(dict(base, t0=t0 + delay, g=glyph_line(part, 80, 0.10, FONT_B), cx=G["lyric_x"],
+                                cy=LYRIC_Y - 95 + j * 110, color=GOLD, glow=0.9, stagger=stg, in_dur=0.8,
                                 rise=20, dark=0.5 if j == 0 else 0.0, mask="low_dark", out=1.0))
                 delay += len(part) * stg
         elif em[0] == "side_gold":
@@ -807,8 +832,8 @@ def init():
     G["lyrics"] = build_lyrics(G["hit_time"])
     # title: one character every 0.35 s, each easing in over ~1 s; artist name after the title is complete
     if G.get("vert"):  # small title at the top of the short
-        G["title"] = [(glyph_line(TL.TITLE, 64, 0.34, FONT_B), 120, 0.0, 0.12, 0.6),
-                      (glyph_line(TL.ARTIST, 28, 0.55), 200, 0.9, 0.05, 0.8)]
+        G["title"] = [(glyph_line(TL.TITLE, 64, 0.34, FONT_B), 270, 0.0, 0.12, 0.6),
+                      (glyph_line(TL.ARTIST, 28, 0.55), 350, 0.9, 0.05, 0.8)]
     else:
         G["title"] = [(glyph_line(TL.TITLE, 96, 0.34, FONT_B), 500, 0.0, 0.35, 1.0),
                       (glyph_line(TL.ARTIST, 34, 0.55), 610, 3.1, 0.08, 1.2)]
@@ -829,7 +854,9 @@ def init():
     if G.get("vert"):
         band = np.exp(-((yy - LYRIC_Y) / 150) ** 2)[..., None].astype(np.float32)
         G["low_dark"] = G["side_dark"] = G["right_dark"] = band
-        G["title_dark"] = np.exp(-((yy - 160) / 120) ** 2)[..., None].astype(np.float32)
+        G["title_dark"] = np.exp(-((yy - 310) / 120) ** 2)[..., None].astype(np.float32)
+        bx = np.clip(np.minimum(xx - 20, 940 - xx) / 50, 0, 1) * np.clip(np.minimum(yy - (LYRIC_Y - 165), (LYRIC_Y + 165) - yy) / 50, 0, 1)
+        G["lyric_box"] = (bx ** 1.5)[..., None].astype(np.float32)
         G["lowband"] = (1 - 0.45 * np.clip((yy[:, :1] - 1580) / 200, 0, 1) ** 1.3)[..., None].astype(np.float32)
     rng = np.random.default_rng(11)
     G["dust"] = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(-14, 14), rng.uniform(-22, -6),
@@ -862,8 +889,9 @@ def main():
     global W, H, LYRIC_Y
     start, end = args.start, (args.end if args.end is not None else DURATION)
     if args.vertical:
-        W, H, LYRIC_Y = 1080, 1920, 1700
-        G.update(vert=True, card_h=1400, card_wmax=980, card_cy=880, split_pad=360)
+        # YouTube Shorts safe area: keep lyrics above the bottom UI (~20 %) and left of the right-hand buttons
+        W, H, LYRIC_Y = 1080, 1920, 1430
+        G.update(vert=True, card_h=1150, card_wmax=980, card_cy=740, split_pad=560, lyric_x=480, lyric_wmax=820)
         TL.TITLE_CARDS = [(start + 0.4, start + 5.0, "title")]
     if start > 0 or args.end is not None:
         G["fade_in"] = (start, start + 0.6)
