@@ -132,6 +132,7 @@ def load():
     src["TALK"] = grade(Image.open(os.path.join(ASSETS, "sheets", "talk.webp")))
     src["FIST"] = grade(Image.open(os.path.join(ASSETS, "sheets", "fistbump.webp")))
     src["TALK5"] = grade(Image.open(os.path.join(ASSETS, "sheets", "talk_v5.webp")))
+    src["TALK25"] = grade(Image.open(os.path.join(ASSETS, "sheets", "talk2_v5.webp")))
     src["FIST5"] = grade(Image.open(os.path.join(ASSETS, "sheets", "fistbump_v5.webp")))
     src["CATGO"] = grade(Image.open(os.path.join(ASSETS, "sheets", "cat_leaving.webp")))
     src["SAV"] = grade(Image.open(os.path.join(ASSETS, "sheets", "savanna.webp")))
